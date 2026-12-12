@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIDELINE — The Cartographer's Maze</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top-bar">
+  <div id="title-block">
+    <h1>TIDELINE</h1>
+    <p>Chart the maze. Bend the tide. Reach the lighthouse.</p>
+  </div>
+  <div id="hud-stats">
+    <div class="stat"><span class="stat-label">TIME</span><span class="stat-value" id="hud-time">0:00</span></div>
+    <div class="stat"><span class="stat-label">STEPS</span><span class="stat-value" id="hud-steps">0</span></div>
+    <div class="stat"><span class="stat-label">INK</span><span class="stat-value" id="hud-ink">0 / 0</span></div>
+    <div class="stat"><span class="stat-label">CHARTED</span><span class="stat-value" id="hud-charted">0%</span></div>
+    <div class="stat"><span class="stat-label">NEXT TOGGLE</span><span class="stat-value" id="hud-tide">—</span></div>
+    <div class="stat"><span class="stat-label">SEED</span><span class="stat-value" id="hud-seed">1207</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="menu-screen">
+    <h2>Choose your chart</h2>
+    <p class="menu-intro">Every step inks your chart. Each move costs 1 ink. Tide gates open shortcuts; bridges and seals change your route. Reach the lighthouse before your ink runs out.</p>
+    <div id="level-cards">
+      <div class="level-card">
+        <canvas id="preview-0" width="300" height="220"></canvas>
+        <p id="preview-label-0" class="preview-label">Level 1</p>
+        <button id="btn-level-0" type="button">Play Level 1</button>
+      </div>
+      <div class="level-card">
+        <canvas id="preview-1" width="300" height="220"></canvas>
+        <p id="preview-label-1" class="preview-label">Level 2</p>
+        <button id="btn-level-1" type="button">Play Level 2</button>
+      </div>
+      <div class="level-card">
+        <canvas id="preview-2" width="300" height="220"></canvas>
+        <p id="preview-label-2" class="preview-label">Level 3</p>
+        <button id="btn-level-2" type="button">Play Level 3</button>
+      </div>
+    </div>
+    <div id="seed-row">
+      <label for="menu-seed">Seed</label>
+      <input id="menu-seed" type="number" value="1207" min="1" max="999999999">
+      <button id="btn-random-seed" type="button">Random seed (R)</button>
+      <span class="seed-hint">Same seed = same maze. Press 1 / 2 / 3 to start.</span>
+    </div>
+    <p class="controls-line">Move: WASD / Arrows · Rope: T · Chalk: C · Menu: Esc</p>
+  </section>
+
+  <section id="game-screen" style="display:none">
+    <div id="play-area">
+      <div id="canvas-wrap">
+        <canvas id="maze-canvas" width="880" height="620"></canvas>
+        <div id="finish-panel" class="overlay-panel" style="display:none">
+          <p id="finish-kicker" class="finish-kicker">TIDELINE · CANAL QUARTER</p>
+          <h2>Lighthouse reached!</h2>
+          <div class="voyage-stamp">VOYAGE COMPLETE</div>
+          <div id="finish-stars" class="stars">★★★</div>
+          <p id="finish-title" class="finish-title">MASTER CARTOGRAPHER</p>
+          <p id="finish-best" class="finish-best" style="display:none">NEW PERSONAL BEST</p>
+          <p class="score-line">FINAL SCORE <span id="finish-score">0</span></p>
+          <div class="result-grid">
+            <div>Time <strong id="finish-time">0:00</strong></div>
+            <div>Steps <strong id="finish-steps">0</strong></div>
+            <div>Charted <strong id="finish-charted">0%</strong></div>
+            <div>Ink left <strong id="finish-ink">0</strong></div>
+          </div>
+          <p class="finish-quote">The tide kept its time. Your ink told the story.</p>
+          <div class="panel-buttons">
+            <button id="btn-next-level" type="button">Next level</button>
+            <button id="btn-retry-seed" type="button">Retry seed</button>
+            <button id="btn-retry-new" type="button">New seed</button>
+          </div>
+        </div>
+        <div id="ink-panel" class="overlay-panel" style="display:none">
+          <h2>OUT OF INK</h2>
+          <p>Your voyage ends here. Study your chart and choose a better route.</p>
+          <div class="panel-buttons">
+            <button id="btn-ink-retry-seed" type="button">Retry seed</button>
+            <button id="btn-ink-retry-new" type="button">New seed</button>
+            <button id="btn-ink-menu" type="button">Choose level</button>
+          </div>
+        </div>
+      </div>
+      <aside id="side-panel">
+        <p id="hud-level" class="level-name">Level 2 · Canal Quarter</p>
+        <div class="bar-block">
+          <span>Ink</span>
+          <div class="bar"><div id="ink-bar-fill" class="bar-fill ink-fill"></div></div>
+        </div>
+        <div class="bar-block">
+          <span>Charted</span>
+          <div class="bar"><div id="chart-bar-fill" class="bar-fill chart-fill"></div></div>
+        </div>
+        <div class="tool-box">
+          <button id="btn-rope" type="button">Rope bridge (T) · <span id="stock-rope">2</span> left</button>
+          <p>Build a permanent crossing at an adjacent canal.</p>
+        </div>
+        <div class="tool-box">
+          <button id="btn-chalk" type="button">Chalk seal (C) · <span id="stock-chalk">3</span> left</button>
+          <p>Hold an adjacent tide gate open for one full cycle.</p>
+        </div>
+        <button id="btn-menu" type="button" class="quiet-button">Level / seed menu (Esc)</button>
+        <div class="legend">
+          <p><span class="swatch sketch-swatch"></span> Faint sketch — unexplored</p>
+          <p><span class="swatch ink-swatch"></span> Dark ink — charted cells</p>
+          <p><span class="swatch water-swatch"></span> Teal — tidal shortcut</p>
+          <p><span class="swatch gold-swatch"></span> Gold lighthouse — exit</p>
+          <p><span class="swatch x-swatch">✕</span> Dead end — charted</p>
+        </div>
+        <p class="controls-line game-controls">Move: WASD / Arrows · Rope: T · Chalk: C · Menu: Esc</p>
+      </aside>
+    </div>
+    <p id="message-line">Your chart awaits. Every step costs ink.</p>
+  </section>
+</main>
+
+<pre id="selftest" style="display:none"></pre>
+
+<script src="js/maze-generator.js"></script>
+<script src="js/tide-gates.js"></script>
+<script src="js/ink-chart.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
