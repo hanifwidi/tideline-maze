@@ -120,7 +120,7 @@
     for (var i = 0; i < maze.cells.length; i++) {
       if (!inkChart.isCellInked(chart, i)) continue;
       var r = cellRect(view, maze, i);
-      ctx.fillStyle = 'rgba(39,75,79,0.16)';
+      ctx.fillStyle = 'rgba(39,75,79,0.24)';
       ctx.fillRect(r.x + 2, r.y + 2, r.size - 4, r.size - 4);
     }
     var edges = collectWallEdges(maze);
@@ -139,7 +139,7 @@
     var order = chart.trailOrder || [];
     if (order.length < 2) return;
     ctx.strokeStyle = PALETTE.inkBrown;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -154,7 +154,7 @@
     for (var k = 0; k < firstVisits.length; k++) {
       var c = cellRect(view, maze, firstVisits[k]);
       ctx.beginPath();
-      ctx.arc(c.cx, c.cy, 2.2, 0, Math.PI * 2);
+      ctx.arc(c.cx, c.cy, 3, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -188,7 +188,7 @@
       var sealed = tideGates.isGateSealed(gate, activeTimeMs);
       var half = view.cell * 0.46;
       var horizontal = mid.ra.cy === mid.rb.cy;
-      var band = Math.max(7, view.cell * 0.3);
+      var band = Math.max(9, view.cell * (open ? 0.44 : 0.3));
       ctx.fillStyle = open ? PALETTE.water : PALETTE.waterDeep;
       if (horizontal) ctx.fillRect(mid.x - band / 2, mid.y - half, band, half * 2);
       else ctx.fillRect(mid.x - half, mid.y - band / 2, half * 2, band);
@@ -211,7 +211,7 @@
       drawAnchorPosts(ctx, mid, view.cell);
       if (gate.bridged) drawRopeBridge(ctx, mid, horizontal, view.cell);
       if (sealed) drawChalkSeal(ctx, mid, view.cell);
-      drawGateLabel(ctx, mid, gate, activeTimeMs, tideGates, playerCenter);
+      drawGateLabel(ctx, mid, gate, activeTimeMs, tideGates, playerCenter, view, maze);
     }
   }
 
@@ -256,10 +256,10 @@
     ctx.stroke();
   }
 
-  function drawGateLabel(ctx, mid, gate, activeTimeMs, tideGates, playerCenter) {
+  function drawGateLabel(ctx, mid, gate, activeTimeMs, tideGates, playerCenter, view, maze) {
     var left = tideGates.secondsUntilToggle(gate, activeTimeMs);
     var text = gate.bridged ? 'BRIDGE' : (tideGates.isGateOpen(gate, activeTimeMs) ? ('OPEN ' + left + 's') : ('SHUT ' + left + 's'));
-    ctx.font = 'bold 17px system-ui, sans-serif';
+    ctx.font = 'bold 19px system-ui, sans-serif';
     ctx.textAlign = 'center';
     var w = ctx.measureText(text).width + 14;
     var labelY = mid.y - 34;
@@ -270,22 +270,30 @@
       labelY = mid.y + 14;
     }
     if (labelY < 4) labelY = mid.y + 14;
+    // Clamp the label inside the maze frame so edge gates stay readable.
+    var labelX = mid.x;
+    if (view && maze) {
+      var minX = view.originX + w / 2 + 2;
+      var maxX = view.originX + maze.cols * view.cell - w / 2 - 2;
+      if (labelX < minX) labelX = minX;
+      if (labelX > maxX) labelX = maxX;
+    }
     ctx.fillStyle = 'rgba(20,40,44,0.88)';
-    ctx.fillRect(mid.x - w / 2, labelY, w, 23);
+    ctx.fillRect(labelX - w / 2, labelY, w, 26);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(text, mid.x, labelY + 17);
+    ctx.fillText(text, labelX, labelY + 19);
   }
 
   // Distinctive lighthouse silhouette, 30x38 px at Level 2 cell size:
   // tapered striped tower, lamp room with roof, and a pulsing halo.
   function drawLighthouse(ctx, maze, view, nowMs) {
     var r = cellRect(view, maze, maze.exitIndex);
-    var w = r.size * 0.64;
-    var h = r.size * 0.81;
+    var w = r.size * 0.8;
+    var h = r.size * 0.98;
     var pulse = 0.5 + 0.5 * Math.sin(nowMs / 420);
-    ctx.fillStyle = 'rgba(242,182,60,' + (0.18 + pulse * 0.16).toFixed(3) + ')';
+    ctx.fillStyle = 'rgba(242,182,60,' + (0.22 + pulse * 0.18).toFixed(3) + ')';
     ctx.beginPath();
-    ctx.arc(r.cx, r.cy, r.size * (0.62 + pulse * 0.14), 0, Math.PI * 2);
+    ctx.arc(r.cx, r.cy, r.size * (0.8 + pulse * 0.16), 0, Math.PI * 2);
     ctx.fill();
     var baseY = r.cy + h * 0.42;
     var topY = r.cy - h * 0.28;
@@ -325,10 +333,10 @@
     ctx.lineTo(r.cx + w * 0.3, topY - h * 0.22);
     ctx.closePath();
     ctx.fill();
-    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.font = 'bold 14px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = PALETTE.inkBrown;
-    ctx.fillText('EXIT', r.cx, r.cy + r.size * 0.52);
+    ctx.fillText('EXIT', r.cx, r.cy + r.size * 0.56);
   }
 
   function drawStartMark(ctx, maze, view) {
@@ -345,11 +353,11 @@
   function drawPlayer(ctx, view, px, py, nowMs) {
     var cx = view.originX + (px + 0.5) * view.cell;
     var cy = view.originY + (py + 0.5) * view.cell;
-    var w = view.cell * 0.7;
-    var h = view.cell * 0.79;
-    var halo = Math.max(30, view.cell * 0.92);
+    var w = view.cell * 0.84;
+    var h = view.cell * 0.94;
+    var halo = Math.max(38, view.cell * 1.08);
     var bob = Math.sin(nowMs / 180) * view.cell * 0.02;
-    ctx.fillStyle = 'rgba(255,217,104,0.35)';
+    ctx.fillStyle = 'rgba(255,217,104,0.45)';
     ctx.beginPath();
     ctx.arc(cx, cy, halo / 2, 0, Math.PI * 2);
     ctx.fill();
