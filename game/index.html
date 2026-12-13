@@ -10,15 +10,22 @@
 <body>
 <header id="top-bar">
   <div id="title-block">
+    <svg class="rose" viewBox="0 0 80 80" aria-hidden="true">
+      <circle cx="40" cy="40" r="30" fill="none" stroke="#c49954" stroke-width="1.6"/>
+      <circle cx="40" cy="40" r="24" fill="none" stroke="#f7d589" stroke-width="2.4" stroke-dasharray="1 4.2"/>
+      <path fill="#73c6bb" d="M22 22L40 35 58 22 45 40 58 58 40 45 22 58 35 40Z"/>
+      <path fill="#ffdf94" d="M40 4L45 35 76 40 45 45 40 76 35 45 4 40 35 35Z"/>
+      <circle cx="40" cy="40" r="4.6" fill="#0d343b" stroke="#ffecb4" stroke-width="2"/>
+    </svg>
     <h1>TIDELINE</h1>
-    <p>Chart the maze. Bend the tide. Reach the lighthouse.</p>
+    <p>Chart the maze. Reach the lighthouse.</p>
   </div>
   <div id="hud-stats">
     <div class="stat"><span class="stat-label">TIME</span><span class="stat-value" id="hud-time">0:00</span></div>
     <div class="stat"><span class="stat-label">STEPS</span><span class="stat-value" id="hud-steps">0</span></div>
     <div class="stat"><span class="stat-label">INK</span><span class="stat-value" id="hud-ink">0 / 0</span></div>
     <div class="stat"><span class="stat-label">CHARTED</span><span class="stat-value" id="hud-charted">0%</span></div>
-    <div class="stat"><span class="stat-label">NEXT TOGGLE</span><span class="stat-value" id="hud-tide">—</span></div>
+    <div class="stat"><span class="stat-label">NEXT TIDE</span><span class="stat-value" id="hud-tide">—</span></div>
     <div class="stat"><span class="stat-label">SEED</span><span class="stat-value" id="hud-seed">1207</span></div>
   </div>
 </header>
@@ -57,27 +64,6 @@
     <div id="play-area">
       <div id="canvas-wrap">
         <canvas id="maze-canvas" width="880" height="620"></canvas>
-        <div id="finish-panel" class="overlay-panel" style="display:none">
-          <p id="finish-kicker" class="finish-kicker">TIDELINE · CANAL QUARTER</p>
-          <h2>Lighthouse reached!</h2>
-          <div class="voyage-stamp">VOYAGE COMPLETE</div>
-          <div id="finish-stars" class="stars">★★★</div>
-          <p id="finish-title" class="finish-title">MASTER CARTOGRAPHER</p>
-          <p id="finish-best" class="finish-best" style="display:none">NEW PERSONAL BEST</p>
-          <p class="score-line">FINAL SCORE <span id="finish-score">0</span></p>
-          <div class="result-grid">
-            <div>Time <strong id="finish-time">0:00</strong></div>
-            <div>Steps <strong id="finish-steps">0</strong></div>
-            <div>Charted <strong id="finish-charted">0%</strong></div>
-            <div>Ink left <strong id="finish-ink">0</strong></div>
-          </div>
-          <p class="finish-quote">The tide kept its time. Your ink told the story.</p>
-          <div class="panel-buttons">
-            <button id="btn-next-level" type="button">Next level</button>
-            <button id="btn-retry-seed" type="button">Retry seed</button>
-            <button id="btn-retry-new" type="button">New seed</button>
-          </div>
-        </div>
         <div id="ink-panel" class="overlay-panel" style="display:none">
           <h2>OUT OF INK</h2>
           <p>Your voyage ends here. Study your chart and choose a better route.</p>
@@ -88,15 +74,61 @@
           </div>
         </div>
       </div>
+      <div id="finish-panel" style="display:none">
+        <svg viewBox="0 0 302 126" class="voyage-art" aria-hidden="true">
+          <defs>
+            <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#163c47"/><stop offset="1" stop-color="#2f7d7c"/></linearGradient>
+          </defs>
+          <rect width="302" height="126" fill="url(#dusk)"/>
+          <circle cx="150" cy="86" r="46" fill="#ffc665"/>
+          <path d="M150 38L28 18 40 52Z" fill="#ffe69c" opacity="0.55"/>
+          <path d="M0 92L40 84 86 96 140 88 196 96 248 86 302 94V126H0Z" fill="#1e4548"/>
+          <path d="M96 112L128 100 176 100 208 112Z" fill="#122f35"/>
+          <path d="M140 100L146 56H156L162 100Z" fill="#fff1c8" stroke="#122f35" stroke-width="3"/>
+          <path d="M144 66H158L159 74H143ZM142 84H160L161 92H141Z" fill="#b6462a"/>
+          <rect x="140" y="48" width="22" height="8" fill="#122f35"/>
+          <rect x="145" y="38" width="12" height="10" fill="#fff9b9"/>
+          <path d="M142 38L151 28 160 38Z" fill="#122f35"/>
+          <g fill="none" stroke="#71c6bd" stroke-width="2" stroke-linecap="round">
+            <path d="M12 104h30m10 0h16M226 104h28m10 0h20M60 116h38m96 0h34"/>
+          </g>
+          <g fill="#fff6cf"><circle cx="36" cy="24" r="1.6"/><circle cx="96" cy="16" r="1.4"/><circle cx="222" cy="20" r="1.5"/><circle cx="266" cy="34" r="1.3"/></g>
+          <path d="M206 44q5-3 9 1q4-4 9-2M238 56q4-2 7 1q3-3 7-1" fill="none" stroke="#f8e2ad" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <p id="finish-kicker" class="finish-kicker">TIDELINE · CANAL QUARTER</p>
+        <h2>Lighthouse reached!</h2>
+        <div id="finish-stars" class="stars">★★★</div>
+        <p id="finish-title" class="finish-title">MASTER CARTOGRAPHER</p>
+        <p id="finish-best" class="finish-best" style="display:none">NEW PERSONAL BEST</p>
+        <p class="score-line"><span id="finish-score">0</span> / 2000</p>
+        <div class="result-grid">
+          <div>Time <strong id="finish-time">0:00</strong></div>
+          <div>Steps <strong id="finish-steps">0</strong></div>
+          <div>Charted <strong id="finish-charted">0%</strong></div>
+          <div>Ink left <strong id="finish-ink">0</strong></div>
+        </div>
+        <div class="panel-buttons">
+          <button id="btn-next-level" type="button">Next level</button>
+          <button id="btn-retry-seed" type="button">Retry seed</button>
+          <button id="btn-retry-new" type="button">New seed</button>
+        </div>
+      </div>
       <aside id="side-panel">
         <p id="hud-level" class="level-name">Level 2 · Canal Quarter</p>
         <div class="route-box" id="route-box">
+          <svg class="ripples" viewBox="0 0 280 40" aria-hidden="true">
+            <g stroke="currentColor" fill="none" stroke-width="2">
+              <path d="M-6 10Q30 -6 66 10T138 10T210 10T282 10"/>
+              <path d="M-6 19Q30 3 66 19T138 19T210 19T282 19"/>
+              <path d="M-6 28Q30 12 66 28T138 28T210 28T282 28"/>
+            </g>
+          </svg>
           <p class="route-title" id="route-title">TO EXIT</p>
           <p class="route-main" id="route-main">— steps</p>
           <p class="route-sub" id="route-sub">Shortest route from here</p>
         </div>
         <div class="bar-block">
-          <span>Ink</span>
+          <span>Ink left</span>
           <div class="bar"><div id="ink-bar-fill" class="bar-fill ink-fill"></div></div>
         </div>
         <div class="bar-block">
@@ -104,25 +136,24 @@
           <div class="bar"><div id="chart-bar-fill" class="bar-fill chart-fill"></div></div>
         </div>
         <div class="tool-box">
-          <button id="btn-rope" type="button">Rope bridge (T) · <span id="stock-rope">2</span> left</button>
-          <p>Build a permanent crossing at an adjacent canal.</p>
+          <button id="btn-rope" type="button"><kbd>T</kbd> Rope bridge <span class="stock"><span id="stock-rope">2</span> left</span></button>
+          <p>Build a permanent crossing.</p>
         </div>
         <div class="tool-box">
-          <button id="btn-chalk" type="button">Chalk seal (C) · <span id="stock-chalk">3</span> left</button>
-          <p>Hold an adjacent tide gate open for one full cycle.</p>
+          <button id="btn-chalk" type="button"><kbd>C</kbd> Chalk seal <span class="stock"><span id="stock-chalk">3</span> left</span></button>
+          <p>Hold a gate open for 24 seconds.</p>
         </div>
-        <button id="btn-menu" type="button" class="quiet-button">Level / seed menu (Esc)</button>
         <div class="legend">
-          <p><span class="swatch sketch-swatch"></span> Faint sketch — unexplored</p>
-          <p><span class="swatch ink-swatch"></span> Dark ink — charted cells</p>
-          <p><span class="swatch water-swatch"></span> Teal — tidal shortcut</p>
-          <p><span class="swatch gold-swatch"></span> Gold lighthouse — exit</p>
-          <p><span class="swatch x-swatch">✕</span> Dead end — charted</p>
+          <p><span class="swatch sketch-swatch"></span> Unexplored</p>
+          <p><span class="swatch ink-swatch"></span> Charted</p>
+          <p><span class="swatch water-swatch"></span> Tidal gate</p>
+          <p><span class="swatch gold-swatch"></span> Lighthouse</p>
+          <p><span class="swatch x-swatch">✕</span> Dead end</p>
         </div>
-        <p class="controls-line game-controls">Move: WASD / Arrows · Rope: T · Chalk: C · Menu: Esc</p>
+        <button id="btn-menu" type="button" class="quiet-button">Levels &amp; seeds (Esc)</button>
       </aside>
     </div>
-    <p id="message-line">Your chart awaits. Every step costs ink.</p>
+    <div class="log-line"><span class="star-mark" aria-hidden="true">✦</span><p id="message-line" role="status">Your chart awaits. Every step costs ink.</p><span class="controls">WASD / Arrows to move</span></div>
   </section>
 </main>
 
