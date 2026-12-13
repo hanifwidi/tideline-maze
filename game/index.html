@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TIDELINE — The Cartographer's Maze</title>
-<meta name="description" content="TIDELINE — The Cartographer's Maze: 3 seeded procedural mazes (12x9, 18x13, 24x17), tide canals on staggered 24-second cycles (2-4 per level), permanent rope bridges, chalk seals, ink budget per legal step, CHARTED % from unique visited cells, dead-end ink crosses, score out of 2000 with 3 star titles, full seed replay.">
+<title>TIDELINE — Chart as You Walk · 3 Seeded Maze Sizes · 24s Tides · Rope Bridges & Chalk Seals</title>
+<meta name="description" content="The whole maze starts as a pencil sketch. Each legal step costs one ink. Only new cells raise CHARTED. A shut canal leaves four choices. Wait for the tide, detour on land, hold it open for 24 seconds with chalk, or build a permanent rope bridge and see how many steps it saves. Replay three seeded sizes with staggered tidal shortcuts, guaranteed land connectivity, timed runs, counted steps and three-star scoring.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,7 +26,7 @@
 <main>
   <section id="menu-screen">
     <h2>Choose your chart</h2>
-    <p class="menu-intro">Every step inks your chart. Each move costs 1 ink. Tide gates open shortcuts; bridges and seals change your route. Reach the lighthouse before your ink runs out.</p>
+    <p class="menu-intro">The whole maze starts as a pencil sketch. Each legal step costs one ink. Only new cells raise CHARTED. A shut canal leaves four choices: wait for the tide, detour on land, hold it open for 24 seconds with chalk, or build a permanent rope bridge and see how many steps it saves.</p>
     <div id="level-cards">
       <div class="level-card">
         <canvas id="preview-0" width="300" height="220"></canvas>
@@ -90,6 +90,11 @@
       </div>
       <aside id="side-panel">
         <p id="hud-level" class="level-name">Level 2 · Canal Quarter</p>
+        <div class="route-box" id="route-box">
+          <p class="route-title" id="route-title">TO EXIT</p>
+          <p class="route-main" id="route-main">— steps</p>
+          <p class="route-sub" id="route-sub">Shortest route from here</p>
+        </div>
         <div class="bar-block">
           <span>Ink</span>
           <div class="bar"><div id="ink-bar-fill" class="bar-fill ink-fill"></div></div>

@@ -294,6 +294,10 @@
     var saved = tools.computeBridgeStepsSaved(
       mazeGen, state.maze, state.playerIndex, gate, state.activeTimeMs, tideGates);
     if (tools.deployRopeBridge(state.stock, gate)) {
+      // v4: remember the at-build route comparison for the route panel.
+      var afterDist = mazeGen.bfsRouteDistances(state.maze, state.playerIndex,
+        tools.passableGateIds(state.maze, state.activeTimeMs, tideGates))[state.maze.exitIndex];
+      state.lastBridge = { gateId: gate.id, before: afterDist + saved, after: afterDist, saved: saved };
       if (saved > 0) hud.showMessage('Bridge built · ' + saved + ' steps saved.');
       else hud.showMessage('Bridge built — crossing permanently open.');
       sound.playRope();
@@ -318,8 +322,9 @@
       return false;
     }
     if (tools.sealTideGate(state.stock, gate, state.activeTimeMs, tideGates)) {
-      var seconds = tideGates.secondsUntilToggle(gate, state.activeTimeMs);
-      hud.showMessage('Gate sealed open for ' + seconds + 's.');
+      // v4: the seal lasts exactly SEAL_MS (24s); the toggle countdown
+      // can read 25 through ceiling, so report the seal duration itself.
+      hud.showMessage('Gate sealed open for ' + Math.round(tideGates.SEAL_MS / 1000) + 's.');
       sound.playChalk();
       hud.updateHud(state);
       return true;

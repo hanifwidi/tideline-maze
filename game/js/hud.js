@@ -39,6 +39,53 @@
     }
     var chartBar = document.getElementById('chart-bar-fill');
     if (chartBar) chartBar.style.width = inkChart.chartedPercent(state.chart) + '%';
+    updateRoutePanel(state);
+  }
+
+  // v4 route panel: real BFS distance to the exit from the avatar.
+  // Beside a shut canal it compares "now" with "if this canal were
+  // crossable"; beside a bridged canal it compares the route with and
+  // without that bridge. Every number comes from the same BFS the
+  // game itself uses for routing.
+  function routeDistance(state, extraGateId, dropGateId) {
+    var mazeGen = root.TL.mazeGenerator;
+    var tideGates = root.TL.tideGates;
+    var ids = {};
+    for (var i = 0; i < state.maze.gates.length; i++) {
+      var g = state.maze.gates[i];
+      if (g.id === dropGateId) continue;
+      if (tideGates.getGateState(g, state.activeTimeMs).passable) ids[g.id] = true;
+    }
+    if (extraGateId !== null && extraGateId !== undefined) ids[extraGateId] = true;
+    var dist = mazeGen.bfsRouteDistances(state.maze, state.playerIndex, ids);
+    return dist[state.maze.exitIndex];
+  }
+
+  function updateRoutePanel(state) {
+    var box = document.getElementById('route-box');
+    if (!box) return;
+    var tideGates = root.TL.tideGates;
+    var now = routeDistance(state, null, null);
+    var near = null;
+    for (var i = 0; i < state.maze.gates.length; i++) {
+      var g = state.maze.gates[i];
+      if (g.a === state.playerIndex || g.b === state.playerIndex) { near = g; break; }
+    }
+    if (near && near.bridged && state.lastBridge && state.lastBridge.gateId === near.id) {
+      setText('route-title', 'TO EXIT · AT BUILD');
+      setText('route-main', state.lastBridge.before + ' → ' + state.lastBridge.after + ' steps');
+      setText('route-sub', state.lastBridge.saved + ' steps saved by this bridge');
+    } else if (near && !tideGates.getGateState(near, state.activeTimeMs).passable) {
+      var ifOpen = routeDistance(state, near.id, null);
+      var wait = tideGates.secondsUntilToggle(near, state.activeTimeMs);
+      setText('route-title', 'TO EXIT · NOW / IF OPEN');
+      setText('route-main', now + ' → ' + ifOpen + ' steps');
+      setText('route-sub', 'Wait ' + wait + 's · Rope · Chalk');
+    } else {
+      setText('route-title', 'TO EXIT');
+      setText('route-main', now + ' steps');
+      setText('route-sub', 'Shortest route from here');
+    }
   }
 
   function showMessage(text) {

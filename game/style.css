@@ -158,6 +158,14 @@ button:hover { background: #356268; }
 
 .level-name { font-size: 17px; font-weight: 800; color: #274b4f; margin: 0 0 12px; }
 
+.route-box {
+  background: #274b4f; border: 2px solid #1b363a; border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 12px; color: #f7edd8;
+}
+.route-title { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: 2px; color: #ffd968; }
+.route-main { margin: 4px 0 2px; font-size: 26px; font-weight: 900; }
+.route-sub { margin: 0; font-size: 15px; font-weight: 700; color: #d9f2ec; }
+
 .bar-block { margin-bottom: 10px; font-size: 13px; font-weight: 700; }
 
 .bar {

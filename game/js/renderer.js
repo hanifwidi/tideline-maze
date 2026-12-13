@@ -188,17 +188,38 @@
       var sealed = tideGates.isGateSealed(gate, activeTimeMs);
       var half = view.cell * 0.46;
       var horizontal = mid.ra.cy === mid.rb.cy;
+      // v4: an OPEN canal floods both bank cells with a full teal
+      // surface so water reads as water, not just a label.
+      if (open) {
+        ctx.fillStyle = 'rgba(47,179,166,0.55)';
+        ctx.fillRect(mid.ra.x + 2, mid.ra.y + 2, mid.ra.size - 4, mid.ra.size - 4);
+        ctx.fillRect(mid.rb.x + 2, mid.rb.y + 2, mid.rb.size - 4, mid.rb.size - 4);
+      }
       var band = Math.max(9, view.cell * (open ? 0.44 : 0.3));
       ctx.fillStyle = open ? PALETTE.water : PALETTE.waterDeep;
       if (horizontal) ctx.fillRect(mid.x - band / 2, mid.y - half, band, half * 2);
       else ctx.fillRect(mid.x - half, mid.y - band / 2, half * 2, band);
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 1.8;
       for (var wv = -1; wv <= 1; wv++) {
         ctx.beginPath();
         if (horizontal) { ctx.moveTo(mid.x - band / 2 + 1, mid.y + wv * view.cell * 0.22); ctx.lineTo(mid.x + band / 2 - 1, mid.y + wv * view.cell * 0.22); }
         else { ctx.moveTo(mid.x + wv * view.cell * 0.22, mid.y - band / 2 + 1); ctx.lineTo(mid.x + wv * view.cell * 0.22, mid.y + band / 2 - 1); }
         ctx.stroke();
+      }
+      if (open) {
+        // Wave marks on both flooded banks.
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 1.6;
+        var banks = [mid.ra, mid.rb];
+        for (var bk = 0; bk < banks.length; bk++) {
+          var br = banks[bk];
+          for (var wm = -1; wm <= 1; wm++) {
+            ctx.beginPath();
+            ctx.arc(br.cx + wm * view.cell * 0.2, br.cy + view.cell * 0.26, view.cell * 0.09, Math.PI, 0);
+            ctx.stroke();
+          }
+        }
       }
       if (!open && !gate.bridged) {
         ctx.strokeStyle = PALETTE.sandstoneDark;
@@ -211,7 +232,15 @@
       drawAnchorPosts(ctx, mid, view.cell);
       if (gate.bridged) drawRopeBridge(ctx, mid, horizontal, view.cell);
       if (sealed) drawChalkSeal(ctx, mid, view.cell);
-      drawGateLabel(ctx, mid, gate, activeTimeMs, tideGates, playerCenter, view, maze);
+    }
+  }
+
+  // v4: labels draw AFTER the ink trail so trail strokes never cross
+  // label text (v3 drew labels inside drawCanalGates, before the trail).
+  function drawGateLabels(ctx, maze, view, activeTimeMs, tideGates, playerCenter) {
+    for (var i = 0; i < maze.gates.length; i++) {
+      var mid = gateMidpoint(view, maze, maze.gates[i]);
+      drawGateLabel(ctx, mid, maze.gates[i], activeTimeMs, tideGates, playerCenter, view, maze);
     }
   }
 
@@ -270,13 +299,18 @@
       labelY = mid.y + 14;
     }
     if (labelY < 4) labelY = mid.y + 14;
-    // Clamp the label inside the maze frame so edge gates stay readable.
+    // v4: clamp the label fully inside the maze frame on BOTH axes so
+    // edge gates never lose a letter (v3 clipped S of SHUT / EN of OPEN).
     var labelX = mid.x;
     if (view && maze) {
       var minX = view.originX + w / 2 + 2;
       var maxX = view.originX + maze.cols * view.cell - w / 2 - 2;
       if (labelX < minX) labelX = minX;
       if (labelX > maxX) labelX = maxX;
+      var minY = view.originY + 2;
+      var maxY = view.originY + maze.rows * view.cell - 28;
+      if (labelY < minY) labelY = minY;
+      if (labelY > maxY) labelY = maxY;
     }
     ctx.fillStyle = 'rgba(20,40,44,0.88)';
     ctx.fillRect(labelX - w / 2, labelY, w, 26);
@@ -288,15 +322,23 @@
   // tapered striped tower, lamp room with roof, and a pulsing halo.
   function drawLighthouse(ctx, maze, view, nowMs) {
     var r = cellRect(view, maze, maze.exitIndex);
-    var w = r.size * 0.8;
-    var h = r.size * 0.98;
+    var w = r.size * 0.9;
+    var h = r.size * 1.02;
     var pulse = 0.5 + 0.5 * Math.sin(nowMs / 420);
     ctx.fillStyle = 'rgba(242,182,60,' + (0.22 + pulse * 0.18).toFixed(3) + ')';
     ctx.beginPath();
-    ctx.arc(r.cx, r.cy, r.size * (0.8 + pulse * 0.16), 0, Math.PI * 2);
+    ctx.arc(r.cx, r.cy, r.size * (0.95 + pulse * 0.18), 0, Math.PI * 2);
     ctx.fill();
-    var baseY = r.cy + h * 0.42;
-    var topY = r.cy - h * 0.28;
+    // v4: sweeping light beam so the exit reads from across the maze.
+    var beamAngle = (nowMs / 2600) % (Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,217,104,' + (0.16 + pulse * 0.08).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.moveTo(r.cx, r.cy - h * 0.42);
+    ctx.arc(r.cx, r.cy - h * 0.42, r.size * 2.6, beamAngle - 0.16, beamAngle + 0.16);
+    ctx.closePath();
+    ctx.fill();
+    var baseY = r.cy + h * 0.48;
+    var topY = r.cy - h * 0.12;
     ctx.fillStyle = PALETTE.gold;
     ctx.beginPath();
     ctx.moveTo(r.cx - w * 0.42, baseY);
@@ -408,6 +450,7 @@
     drawCanalGates(ctx, maze, view, state.activeTimeMs, root.TL.tideGates, playerCenter);
     drawDeadEndMarks(ctx, maze, view, state.chart, root.TL.inkChart);
     drawInkTrail(ctx, maze, view, state.chart);
+    drawGateLabels(ctx, maze, view, state.activeTimeMs, root.TL.tideGates, playerCenter);
     drawStartMark(ctx, maze, view);
     drawLighthouse(ctx, maze, view, nowMs);
     drawPlayer(ctx, view, state.px, state.py, nowMs);

@@ -64,14 +64,14 @@ The output lands in `out/`: `game/`, `screenshots/`, and `dossier.json`.
 
 ## Screenshots
 
-`tests/capture-v3.mjs` plays real runs through the same move and tool
-handlers a human uses (an adaptive BFS driver explores, builds a rope
-bridge, bumps a shut tide gate and seals it, charts 44% with the
-lighthouse in reach, then finishes as a two-star Surveyor at 47%
-charted; a Level 3 run supplies the fourth frame) and pauses at each
-screenshot moment in `screenshots/` — every frame's steps, visited
-cells, CHARTED % and ink satisfy the run invariants, asserted by the
-capture script. `?shot=cover|tide|finish|levels` stages the older
+`tests/capture-v4.mjs` replays real runs through the same move and tool
+handlers a human uses: Level 2 seed 11556901 (cover after crossing a
+rope bridge that saved 48 steps — 131 steps, 56% charted, 57/188 ink —
+then a 141-step Master Cartographer finish at 60%, score 1552), Level 1
+seed 584 facing a shut canal (32 → 18 steps if open), and Level 3 seed
+623 with all four canal states at once (BRIDGE, OPEN, SHUT, SEAL).
+Every frame's steps, unique cells, CHARTED % and ink are asserted
+against the run invariants by the capture script. `?shot=cover|tide|finish|levels` stages the older
 showcase run in the browser.
 `?selftest=1` runs the logic checks in the browser and writes the
 result into `#selftest` and the document title.
