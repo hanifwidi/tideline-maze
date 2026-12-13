@@ -71,16 +71,28 @@
       var g = state.maze.gates[i];
       if (g.a === state.playerIndex || g.b === state.playerIndex) { near = g; break; }
     }
+    box.dataset.mode = 'route';
     if (near && near.bridged && state.lastBridge && state.lastBridge.gateId === near.id) {
+      box.dataset.mode = 'bridge';
       setText('route-title', 'TO EXIT · AT BUILD');
       setText('route-main', state.lastBridge.before + ' → ' + state.lastBridge.after + ' steps');
-      setText('route-sub', state.lastBridge.saved + ' steps saved by this bridge');
+      setText('route-sub', state.lastBridge.saved + ' steps saved');
+    } else if (near && tideGates.isGateSealed(near, state.activeTimeMs)) {
+      // Beside a sealed canal the panel reports the seal itself: how
+      // long the guaranteed passage lasts, and the route through it.
+      var sealSeconds = Math.max(1, Math.ceil(Math.round(near.sealedUntilMs - state.activeTimeMs) / 1000));
+      box.dataset.mode = 'seal';
+      setText('route-title', 'CHALK SEAL');
+      setText('route-main', sealSeconds + 's left');
+      setText('route-sub', now + ' steps to exit');
     } else if (near && !tideGates.getGateState(near, state.activeTimeMs).passable) {
+      box.dataset.mode = 'shut';
       var ifOpen = routeDistance(state, near.id, null);
       var wait = tideGates.secondsUntilToggle(near, state.activeTimeMs);
       setText('route-title', 'TO EXIT · NOW / IF OPEN');
       setText('route-main', now + ' → ' + ifOpen + ' steps');
-      setText('route-sub', 'Wait ' + wait + 's · Rope · Chalk');
+      setText('route-sub', 'Wait ' + wait + 's' +
+        (state.stock.rope ? ' · Rope' : '') + (state.stock.chalk ? ' · Chalk' : ''));
     } else {
       setText('route-title', 'TO EXIT');
       setText('route-main', now + ' steps');

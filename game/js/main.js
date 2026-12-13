@@ -322,15 +322,15 @@
       return false;
     }
     if (tools.sealTideGate(state.stock, gate, state.activeTimeMs, tideGates)) {
-      // v4: the seal lasts exactly SEAL_MS (24s); the toggle countdown
-      // can read 25 through ceiling, so report the seal duration itself.
-      hud.showMessage('Gate sealed open for ' + Math.round(tideGates.SEAL_MS / 1000) + 's.');
+      // The seal lasts exactly SEAL_MS (24s); the toggle countdown can
+      // read 25 through ceiling, so report the seal duration itself.
+      hud.showMessage('Chalk applied · ' + Math.round(tideGates.SEAL_MS / 1000) + 's of guaranteed passage.');
       sound.playChalk();
       hud.updateHud(state);
       return true;
     }
-    hud.showMessage('Gate sealed open for ' +
-      tideGates.secondsUntilToggle(gate, state.activeTimeMs) + 's.');
+    hud.showMessage(gate.bridged ? 'Bridge already built. No chalk spent.' :
+      'This seal is still active. No chalk spent.');
     sound.playBump();
     return false;
   }
